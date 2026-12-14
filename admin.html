@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Administração | Soarez.dev</title>
+  <link rel="stylesheet" href="admin.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script defer src="config.js"></script>
+  <script defer src="admin.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Soarez.dev — painel administrativo">Soarez<span>.dev</span></a>
+      <span class="top-caption">Painel de conteúdo</span>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">ADMINISTRAÇÃO</p>
+      <h1 id="page-title">Seu conteúdo, sob seu controle.</h1>
+      <p>Entre com sua conta de administrador para atualizar as informações públicas do site.</p>
+    </section>
+
+    <div id="status" class="notice" role="status" aria-live="polite" aria-atomic="true">Verificando configuração…</div>
+
+    <section id="login-panel" class="card" aria-labelledby="login-title">
+      <div class="card-heading">
+        <div><p class="eyebrow">ACESSO SEGURO</p><h2 id="login-title">Entrar</h2></div>
+      </div>
+      <form id="login-form">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+        <label for="password">Senha</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button id="login-button" class="button primary" type="submit" disabled>Entrar no painel</button>
+      </form>
+    </section>
+
+    <section id="dashboard" class="card" aria-labelledby="dashboard-title" hidden>
+      <div class="card-heading dashboard-heading">
+        <div><p class="eyebrow">CONTEÚDO DO SITE</p><h2 id="dashboard-title">Editar informações</h2><p class="muted">Atualizações são salvas diretamente no Supabase.</p></div>
+        <button id="logout-button" class="button secondary" type="button">Sair</button>
+      </div>
+      <form id="content-form">
+        <div class="field-grid">
+          <div class="field"><label for="name">Nome / marca</label><input id="name" name="name" type="text" autocomplete="off" required></div>
+          <div class="field"><label for="hero_title">Título principal</label><input id="hero_title" name="hero_title" type="text" required></div>
+          <div class="field full"><label for="hero_subtitle">Subtítulo</label><textarea id="hero_subtitle" name="hero_subtitle" rows="3" required></textarea></div>
+          <div class="field full"><label for="about">Sobre</label><textarea id="about" name="about" rows="5" required></textarea></div>
+          <div class="field full"><label for="photo_url">Foto (URL HTTPS, opcional)</label><input id="photo_url" name="photo_url" type="url" inputmode="url" placeholder="https://…"><span class="hint">Cole um endereço HTTPS de imagem. O envio de arquivos não está disponível.</span></div>
+          <div class="field"><label for="instagram_url">Instagram (URL)</label><input id="instagram_url" name="instagram_url" type="url" required></div>
+          <div class="field"><label for="whatsapp">WhatsApp (DDI + número)</label><input id="whatsapp" name="whatsapp" type="tel" inputmode="numeric" required></div>
+          <div class="field full"><label for="youtube_url">Canal do YouTube (URL)</label><input id="youtube_url" name="youtube_url" type="url" required></div>
+        </div>
+        <div class="form-footer"><p class="hint">Use URLs HTTPS válidas para foto e redes sociais.</p><button id="save-button" class="button primary" type="submit">Salvar alterações</button></div>
+      </form>
+    </section>
+    <footer>Somente administradores autorizados podem editar este conteúdo.</footer>
+  </main>
+</body>
+</html>

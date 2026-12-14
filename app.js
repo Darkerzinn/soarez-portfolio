@@ -66,7 +66,21 @@
     if (igLink) { igLink.href = instagram || defaults.instagram_url; }
     if (ytLink) { ytLink.href = youtube || defaults.youtube_url; }
     if (waLink) { waLink.href = `https://wa.me/${phone || defaults.whatsapp}`; }
-    // photo_url is intentionally optional; no empty image frame is rendered.
+    const photo = document.getElementById('profile-photo');
+    const mark = document.getElementById('signature-mark');
+    const photoUrl = safeHttpUrl(content.photo_url);
+    if (photo && mark) {
+      photo.hidden = true;
+      mark.hidden = false;
+      if (photoUrl && new URL(photoUrl).protocol === 'https:') {
+        photo.onload = () => { photo.hidden = false; mark.hidden = true; };
+        photo.onerror = () => { photo.hidden = true; mark.hidden = false; };
+        photo.alt = `Foto de ${content.name}`;
+        photo.src = photoUrl;
+      } else {
+        photo.removeAttribute('src');
+      }
+    }
     setText('year', String(new Date().getFullYear()));
   }
   async function load() {

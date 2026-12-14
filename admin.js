@@ -2,10 +2,10 @@
 
 (() => {
   const DEFAULTS = Object.freeze({
-    name: 'Soarez.dev',
-    hero_title: 'Olá, eu sou Soarez.dev',
-    hero_subtitle: 'Criador de conteúdo e tecnologia. Acompanhe meus projetos, ideias e novidades.',
-    about: 'Sou criador de conteúdo apaixonado por tecnologia, inovação e pelo universo digital. Aqui compartilho meus projetos, experiências e o que estou aprendendo.',
+    name: 'Carlos Eduardo',
+    hero_title: 'Ideias digitais,\nfeitas para acontecer.',
+    hero_subtitle: 'Sou Carlos Eduardo. Transformo boas ideias em experiências digitais com personalidade, automação e cuidado em cada detalhe.',
+    about: 'Acredito que tecnologia e criatividade funcionam melhor juntas. Gosto de criar soluções digitais que simplificam tarefas, fortalecem comunidades e dão vida a novas ideias — sempre com atenção às pessoas por trás de cada projeto.',
     photo_url: '',
     instagram_url: 'https://www.instagram.com/soarez.dev/',
     whatsapp: '5583982290467',
@@ -56,14 +56,15 @@
 
   async function loadContent() {
     announce('Carregando conteúdo…');
-    const { data, error } = await supabase.from('site_content').select('data').eq('id', 1).maybeSingle();
-    if (error) {
-      announce(`Não foi possível carregar o conteúdo: ${error.message}`, 'error');
-      return;
+    try {
+      const { data, error } = await supabase.from('site_content').select('data').eq('id', 1).maybeSingle();
+      if (error) throw error;
+      setForm(Object.assign({}, DEFAULTS, data && data.data && typeof data.data === 'object' ? data.data : {}));
+      if (!data) announce('Registro ainda não inicializado. Execute o SQL de configuração antes de editar.', 'error');
+      else announce('Conteúdo carregado.', 'success');
+    } catch (_) {
+      announce('Não foi possível carregar o conteúdo. Verifique sua conexão e tente novamente.', 'error');
     }
-    setForm(Object.assign({}, DEFAULTS, data && data.data && typeof data.data === 'object' ? data.data : {}));
-    if (!data) announce('Registro ainda não inicializado. Execute o SQL de configuração antes de editar.', 'error');
-    else announce('Conteúdo carregado.', 'success');
   }
 
   async function init() {
@@ -109,27 +110,32 @@
     announce('Entrando…');
     const email = document.getElementById('email').value.trim();
     const password = document.getElementById('password').value;
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    document.getElementById('password').value = '';
-    setBusy(false);
-    if (error) {
-      announce(`Falha no login: ${error.message}`, 'error');
-      return;
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      setSignedIn(true);
+      await loadContent();
+    } catch (_) {
+      announce('Falha no login. Confira seus dados e sua conexão.', 'error');
+    } finally {
+      document.getElementById('password').value = '';
+      setBusy(false);
     }
-    setSignedIn(true);
-    await loadContent();
   });
 
   logoutButton.addEventListener('click', async () => {
     if (!supabase || busy) return;
     setBusy(true);
-    const { error } = await supabase.auth.signOut();
-    setBusy(false);
-    if (error) announce(`Não foi possível encerrar a sessão: ${error.message}`, 'error');
-    else {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
       setSignedIn(false);
       loginForm.reset();
       announce('Sessão encerrada.', 'success');
+    } catch (_) {
+      announce('Não foi possível encerrar a sessão. Verifique sua conexão e tente novamente.', 'error');
+    } finally {
+      setBusy(false);
     }
   });
 
@@ -157,17 +163,19 @@
     }
     setBusy(true);
     announce('Salvando…');
-    const { data, error } = await supabase.from('site_content').update({ data: payload }).eq('id', 1).select('id');
-    setBusy(false);
-    if (error) {
-      announce(`Falha ao salvar: ${error.message}`, 'error');
-      return;
+    try {
+      const { data, error } = await supabase.from('site_content').update({ data: payload }).eq('id', 1).select('id');
+      if (error) throw error;
+      if (!data || data.length === 0) {
+        announce('Nenhum registro foi atualizado. Verifique suas permissões e a configuração do banco.', 'error');
+        return;
+      }
+      announce('Alterações salvas com sucesso.', 'success');
+    } catch (_) {
+      announce('Falha ao salvar. Verifique sua conexão e suas permissões.', 'error');
+    } finally {
+      setBusy(false);
     }
-    if (!data || data.length === 0) {
-      announce('Nenhum registro foi atualizado. Inicialize public.site_content com a linha id=1 usando o SQL de configuração.', 'error');
-      return;
-    }
-    announce('Alterações salvas com sucesso.', 'success');
   });
 
   init();
